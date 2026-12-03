@@ -77,11 +77,11 @@ module CouchRest
         protected
 
         def find_models
-          CouchRest::Model::Base.subclasses.reject{|m| m.proxy_owner_method.present?}
+          CouchRest::Model::Base.tracked_subclasses.reject{|m| m.proxy_owner_method.present?}
         end
 
         def find_proxying_base_models
-          CouchRest::Model::Base.subclasses.reject{|m| m.proxy_method_names.empty? || m.proxy_owner_method.present?}
+          CouchRest::Model::Base.tracked_subclasses.reject{|m| m.proxy_method_names.empty? || m.proxy_owner_method.present?}
         end
 
         def migrate_each_model(models, db = nil)

@@ -8,7 +8,7 @@ module CouchRest
           return if values.collect {|doc| doc.nil? || doc.valid? }.all?
           error_options = { :value => value }
           error_options[:message] = options[:message] if options[:message]
-          document.errors.add(attribute, :invalid, error_options)
+          document.errors.add(attribute, :invalid, **error_options)
         end
       end
     end

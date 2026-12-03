@@ -71,7 +71,7 @@ describe CouchRest::Model::Utils::Migrate do
   describe "migrations" do
     let!(:stdout) { $stdout }
     before :each do
-      allow(CouchRest::Model::Base).to receive(:subclasses).and_return([MigrateModel, MigrateProxyModel, MigrateProxyNestedModel])
+      allow(CouchRest::Model::Base).to receive(:tracked_subclasses).and_return([MigrateModel, MigrateProxyModel, MigrateProxyNestedModel])
       $stdout = StringIO.new
     end
 

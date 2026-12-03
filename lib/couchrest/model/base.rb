@@ -22,8 +22,17 @@ module CouchRest
       include Dirty
 
 
-      def self.subclasses
-        @subclasses ||= []
+      # Direct subclasses of this model. Ruby 3.1+ (and ActiveSupport 7+) provide
+      # their own Class#subclasses, which must not be overridden with a
+      # mutable array or ActiveSupport's DescendantsTracker recurses endlessly.
+      def self.tracked_subclasses
+        @tracked_subclasses ||= []
+      end
+
+      unless Class.method_defined?(:subclasses)
+        def self.subclasses
+          tracked_subclasses
+        end
       end
 
       def self.inherited(subklass)
@@ -38,7 +47,7 @@ module CouchRest
             subklass._validators = self._validators.dup
           end
         EOS
-        subclasses << subklass
+        tracked_subclasses << subklass
       end
 
       # Instantiate a new CouchRest::Model::Base by preparing all properties
@@ -105,7 +114,7 @@ module CouchRest
 
       def self.exists?(id)
         doc = database.get(id)
-        doc.present? && doc['type'] == to_s
+        doc.present? && doc[model_type_key] == model_type_value
       end
 
       def update_column(params = {})
@@ -131,14 +140,14 @@ module CouchRest
       end
 
       def last_known_revision
-        database
-          .changes
-          .fetch('results', [])
-          .reverse_each
-          .find { |result| result['id'] == self['_id'] }
-          .fetch('changes', [])
-          .inject(:merge)
-          .fetch('rev', nil)
+        result = database
+                 .changes
+                 .fetch('results', [])
+                 .reverse_each
+                 .find { |change| change['id'] == self['_id'] }
+        return if result.nil?
+
+        result.fetch('changes', []).inject({}, :merge).fetch('rev', nil)
       end
 
       def purge

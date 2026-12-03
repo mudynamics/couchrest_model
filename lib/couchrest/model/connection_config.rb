@@ -19,7 +19,7 @@ module CouchRest
       private
 
       def load_config(file)
-        if File.exists?(file)
+        if File.exist?(file)
           YAML::load(ERB.new(IO.read(file)).result).symbolize_keys
         else
           { }

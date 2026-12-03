@@ -269,12 +269,12 @@ describe CouchRest::Model::Proxyable do
       end
 
       it "should create 'all' view method that forward to model's view with proxy" do
-        expect(@model).to receive(:all).with(:proxy => @obj).and_return(nil)
+        expect(@model).to receive(:all).with({:proxy => @obj}).and_return(nil)
         @obj.all
       end
 
       it "should create 'by_name' view method that forward to model's view with proxy" do
-        expect(@model).to receive(:by_name).with(:proxy => @obj).and_return(nil)
+        expect(@model).to receive(:by_name).with({:proxy => @obj}).and_return(nil)
         @obj.by_name
       end
 
