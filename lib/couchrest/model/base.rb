@@ -46,24 +46,32 @@ module CouchRest
       #
       # Options supported:
       #
-      # * :directly_set_attributes, true when data comes directly from database
+      # * :write_all_attributes, true when data comes directly from database so we can set protected and read-only attributes.
       # * :database, provide an alternative database
       #
       # If a block is provided the new model will be passed into the
       # block so that it can be populated.
-      def initialize(attributes = {}, options = {})
+      def initialize(attributes = {}, options = {}, &block)
         super()
-        prepare_all_attributes(attributes, options)
-        # set the instance's database, if provided
+        
+        # Always force the type of model
+        self[self.model_type_key] = self.class.model_type_value
+
+        # Some instances may require a different database
         self.database = options[:database] unless options[:database].nil?
-        unless self['_id'] && self['_rev']
-          self[self.model_type_key] = self.class.model_type_value
-        end
+
+        # Deal with the attributes
+        write_attributes_for_initialization(attributes, options)
 
         yield self if block_given?
 
         after_initialize if respond_to?(:after_initialize)
         run_callbacks(:initialize) { self }
+      end
+
+      def self.build(attrs = {}, options = {}, &block)
+
+
       end
 
       alias :new_record? :new?
@@ -92,7 +100,7 @@ module CouchRest
         src = doc[model_type_key]
         base = src.blank? || src == model_type_value ? self : src.safe_constantize
         return if base.blank?
-        base.new(doc, options.merge(directly_set_attributes: true), &block)
+        base.new(doc, options.merge(write_all_attributes: true), &block)
       end
 
       def self.exists?(id)
@@ -103,11 +111,11 @@ module CouchRest
       def update_column(params = {})
         retry_on_conflict do
           safe_reload
-          update_attributes_without_saving(params)
+          write_attributes(params)
           set_unique_id if new? && respond_to?(:set_unique_id)
           result = database.save_doc(self)
           ret = result['ok'] == true ? self : false
-          changes_applied if ret
+          clear_changes_information if ret
           ret
         end
       end
