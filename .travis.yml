@@ -3,6 +3,12 @@ language: ruby
 jobs:
   include:
     - rvm: 3.4
+      gemfile: Gemfile.activesupport-8.x
+    - rvm: 3.3
+      gemfile: Gemfile.activesupport-8.x
+    - rvm: 3.2
+      gemfile: Gemfile.activesupport-8.x
+    - rvm: 3.4
       gemfile: Gemfile.activesupport-7.x
     - rvm: 3.3
       gemfile: Gemfile.activesupport-7.x
