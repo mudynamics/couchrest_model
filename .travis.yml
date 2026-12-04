@@ -1,12 +1,33 @@
-rvm:
-  - 2.3.0
-  - 2.2.2
-  - 2.1.5
-  - 2.0.0
-  - jruby-19mode
+dist: xenial
+language: ruby
+jobs:
+  include:
+    - rvm: 3.4
+      gemfile: Gemfile.activesupport-8.x
+    - rvm: 3.3
+      gemfile: Gemfile.activesupport-8.x
+    - rvm: 3.2
+      gemfile: Gemfile.activesupport-8.x
+    - rvm: 3.4
+      gemfile: Gemfile.activesupport-7.x
+    - rvm: 3.3
+      gemfile: Gemfile.activesupport-7.x
+    - rvm: 3.2
+      gemfile: Gemfile.activesupport-7.x
+    - rvm: 3.1
+      gemfile: Gemfile.activesupport-7.x
+    - rvm: 3.0
+      gemfile: Gemfile.activesupport-7.x
+    - rvm: 2.7.0
+      gemfile: Gemfile.activesupport-5.x
+    - rvm: 2.6.0
+      gemfile: Gemfile.activesupport-5.x
+    - rvm: 2.5.0
+      gemfile: Gemfile.activesupport-5.x
+    - rvm: 2.4.10
+      gemfile: Gemfile.activesupport-5.x
+    - rvm: 2.3.0
+      gemfile: Gemfile.activesupport-5.x
+    - rvm: 2.2.4
+      gemfile: Gemfile.activesupport-5.x
 services: couchdb
-matrix:
-  allow_failures:
-    - rvm: jruby
-before_install:
-  - gem install bundler

@@ -1,4 +1,7 @@
-# encoding: utf-8
+
+I18n.load_path << File.join(
+  File.dirname(__FILE__), "locale", "en.yml"
+)
 
 module CouchRest
   module Model
@@ -58,7 +61,7 @@ module CouchRest
           if rows.length > 0
             opts = options.merge(:value => value)
             opts.delete(:scope) # Has meaning with I18n!
-            document.errors.add(attribute, :taken, opts)
+            document.errors.add(attribute, :taken, **opts)
           end
         end
 
