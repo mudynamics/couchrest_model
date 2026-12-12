@@ -30,6 +30,11 @@ describe CouchRest::Model::ConnectionConfig do
       expect(conf[:development]['host']).to be_a(String)
     end
 
+    it "should load files that share settings through YAML aliases" do
+      conf = subject.instance[File.join(FIXTURE_PATH, "config", "couchdb_aliases.yml")]
+      expect(conf[:test]).to eql('host' => 'localhost', 'port' => 5984, 'prefix' => 'project_test')
+    end
+
     it "should always provide same hash" do
       f1 = subject.instance[file]
       f2 = subject.instance[file]

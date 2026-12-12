@@ -11,11 +11,13 @@ module CouchRest
 
         # Overwrite the CouchRest::Document.use_database method so that a database
         # name can be provided instead of a full connection.
-        # We prepare the database immediatly, so ensure any connection details
-        # are provided in advance.
+        # The database is only remembered here and prepared (and created if
+        # missing) when it is first requested, so that loading a model class does
+        # not need a running CouchDB server.
         # Note that this will not work correctly with proxied models.
         def use_database(db)
-          @database = prepare_database(db)
+          @_use_database = db
+          @database = nil
         end
 
         # Overwrite the default database method so that it always
@@ -23,7 +25,7 @@ module CouchRest
         # It will try to inherit the database from an ancester
         # unless the use_database method has been used.
         def database
-          @database ||= prepare_database(super)
+          @database ||= prepare_database(@_use_database.nil? ? super : @_use_database)
         end
 
         def server

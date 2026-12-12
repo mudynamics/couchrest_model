@@ -62,6 +62,26 @@ describe CouchRest::Model::Connection do
         @class.use_database(:test)
         expect(@class.database.name).to eql('couchrest_test')
       end
+      it "should not contact the server until the database is used" do
+        expect(@class.server).not_to receive(:database!)
+        @class.use_database(:test)
+      end
+      it "should prepare the database once, on first use" do
+        @class.use_database(:test)
+        expect(@class.server).to receive(:database!).once.with('couchrest_test').and_call_original
+        2.times { @class.database }
+      end
+      it "should prepare the new database after another use_database" do
+        @class.use_database(:test)
+        expect(@class.database.name).to eql('couchrest_test')
+        @class.use_database(:other)
+        expect(@class.database.name).to eql('couchrest_other')
+      end
+      it "should let subclasses without use_database inherit the database" do
+        @class.use_database(:test)
+        subclass = Class.new(@class)
+        expect(subclass.database.name).to eql('couchrest_test')
+      end
     end
 
     describe ".database" do

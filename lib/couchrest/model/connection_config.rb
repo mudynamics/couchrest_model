@@ -20,9 +20,20 @@ module CouchRest
 
       def load_config(file)
         if File.exist?(file)
-          YAML::load(ERB.new(IO.read(file)).result).symbolize_keys
+          load_yaml(ERB.new(IO.read(file)).result).symbolize_keys
         else
           { }
+        end
+      end
+
+      # Psych 4 (Ruby 3.1+) makes YAML.load a safe load without aliases, which
+      # breaks configuration files that share settings through an alias
+      # (<<: *default). Allow aliases, as YAML.load did before Psych 4.
+      def load_yaml(content)
+        if YAML.respond_to?(:unsafe_load)
+          YAML.safe_load(content, aliases: true)
+        else
+          YAML.load(content)
         end
       end
 
