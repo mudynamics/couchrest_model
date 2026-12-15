@@ -11,6 +11,9 @@
 #   * CF-XX    Fix properties inheritance
 #   * CF-14801 update_columns / run_without_callbacks (no endless recursion
 #              when saving has_many associations)
+#   * Hash properties keep the entries of a Hash subclass value
+#              (HashWithIndifferentAccess, Hashie::Mash); upstream c0a540e
+#              made them empty
 #
 # The specs only rely on the public behaviour so that they run unchanged on
 # both the fork's `develop` branch and on the branch synced with upstream.
@@ -23,6 +26,12 @@ class ChgPerson < CouchRest::Model::Base
   property :secret, String, :protected => true
   property :locked, String, :read_only => true
   design { view :by_name }
+end
+
+class ChgHashDoc < CouchRest::Model::Base
+  use_database DB
+  property :config, Hash, :default => {}
+  property :items, [Hash], :default => []
 end
 
 class ChgEmployee < ChgPerson
@@ -658,6 +667,30 @@ describe "mudynamics fork changes" do
         owner.destroy
         expect(ChgPet.get(pet_id).owner_id).to eql(owner.id)
       end
+    end
+  end
+
+  describe "Hash properties" do
+    let(:config) { { 'a' => 1, 'nested' => { 'b' => 2 } } }
+    let(:subclass) { Class.new(Hash) }
+
+    it "keeps the entries of a HashWithIndifferentAccess" do
+      doc = ChgHashDoc.new(:config => config.with_indifferent_access)
+      expect(doc.config).to eq(config)
+    end
+
+    it "keeps the entries of any Hash subclass" do
+      expect(ChgHashDoc.new(:config => subclass[config]).config).to eq(config)
+    end
+
+    it "keeps them in the elements of a [Hash] property" do
+      expect(ChgHashDoc.new(:items => [config.with_indifferent_access]).items).to eq([config])
+    end
+
+    it "keeps them through update_attributes and a reload" do
+      doc = ChgHashDoc.create!(:config => { 'x' => 1 })
+      doc.update_attributes(:config => config.with_indifferent_access)
+      expect(ChgHashDoc.get(doc.id).config).to eq(config)
     end
   end
 end
