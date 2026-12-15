@@ -11,6 +11,11 @@ module CouchRest
           else
             value
           end
+        elsif type == Hash && value.is_a?(Hash)
+          # A Hash subclass (ActiveSupport::HashWithIndifferentAccess, Hashie::Mash, ...) keeps its entries, as
+          # before c0a540e removed the CastedHash branch of Property#cast: Hash.new(value) below would make an
+          # empty Hash with value as its default.
+          Hash[value]
         elsif type.respond_to?(:couchrest_typecast)
           type.couchrest_typecast(parent, property, value)
         elsif [String, Symbol, TrueClass, Integer, Float, BigDecimal, DateTime, Time, Date, Class].include?(type)

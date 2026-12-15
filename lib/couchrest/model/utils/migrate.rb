@@ -49,7 +49,13 @@ module CouchRest
         def load_all_models
           # Make a reasonable effort to load all models
           return unless defined?(Rails)
+
           Dir[Rails.root + 'app/models/**/*.rb'].each do |path|
+            # For compatibility issues with Rails version >= 4.1 until 5.2.3
+            # we have to avoid to load more than once the Rails concerns
+            # https://github.com/rails/rails/pull/34553
+            next if path.include?('models/concerns/')
+
             require path
           end
         end
@@ -59,7 +65,7 @@ module CouchRest
         def all_models(opts = {})
           opts.reverse_merge!(activate: true, with_proxies: false)
           callbacks = migrate_each_model(find_models)
-          callbacks += migrate_each_proxying_model(find_proxying_models) if opts[:with_proxies]
+          callbacks += migrate_each_proxying_model(find_proxying_base_models) if opts[:with_proxies]
           activate_designs(callbacks) if opts[:activate]
         end
 
@@ -71,11 +77,11 @@ module CouchRest
         protected
 
         def find_models
-          CouchRest::Model::Base.subclasses.reject{|m| m.proxy_owner_method.present?}
+          CouchRest::Model::Base.tracked_subclasses.reject{|m| m.proxy_owner_method.present?}
         end
 
-        def find_proxying_models
-          CouchRest::Model::Base.subclasses.reject{|m| m.proxy_method_names.empty?}
+        def find_proxying_base_models
+          CouchRest::Model::Base.tracked_subclasses.reject{|m| m.proxy_method_names.empty? || m.proxy_owner_method.present?}
         end
 
         def migrate_each_model(models, db = nil)
@@ -91,12 +97,15 @@ module CouchRest
         def migrate_each_proxying_model(models)
           callbacks = [ ]
           models.each do |model|
-            methods = model.proxy_method_names
+            model_class = model.is_a?(CouchRest::Model::Proxyable::ModelProxy) ? model.model : model
+            methods = model_class.proxy_method_names
             methods.each do |method|
-              puts "Finding proxied models for #{model}##{method}"
+              puts "Finding proxied models for #{model_class}##{method}"
+              model_class.design_doc.auto_update = false
               model.all.each do |obj|
                 proxy = obj.send(method)
                 callbacks += migrate_each_model([proxy.model], proxy.database)
+                callbacks += migrate_each_proxying_model([proxy]) unless model_class.proxy_method_names.empty?
               end
             end
           end

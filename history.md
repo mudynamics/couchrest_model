@@ -1,5 +1,42 @@
 # CouchRest Model Change History
 
+## Changed
+  * Updating Hashdiff Gem to remove warning ([PR](https://github.com/couchrest/couchrest_model/pull/229) @jonmchan).
+
+## 2.2.0.beta3 - 2020-05-05
+  * Do not load files inside app/models/concerns on CouchDB Design Document migrations ([PR](https://github.com/couchrest/couchrest_model/pull/) @dpzaba). This helps to support Rails versions from 4.1 to 5.2.3.
+
+## 2.2.0.beta2 - 2017-12-03
+
+  * Make View instance respond to model_name ([PR](https://github.com/couchrest/couchrest_model/pull/217) @adamcrown)
+  * Feature/proxyable custom databases ([PR](https://github.com/couchrest/couchrest_model/pull/218) @ellneal, @pacoguzman)
+  * Fix clear cache for delete db ([PR](https://github.com/couchrest/couchrest_model/pull/216) @MarkFull, @ktaragorn, @samlown)
+  * Migration improvements and tests ([PR](https://github.com/couchrest/couchrest_model/pull/215) @ellneal)
+  * Add some guards to prevent view errors when using custom emit values ([PR](https://github.com/couchrest/couchrest_model/pull/214) @ellneal)
+  * Making running the tests a bit easier using Docker ([PR](https://github.com/couchrest/couchrest_model/pull/213) @ellneal)
+  * Upgraded to Couchrest 2.0.1 ([PR](https://github.com/couchrest/couchrest_model/pull/220) @samlown)
+  * Removed :persistent and simplifying connection handling with aim to reduce number of connections and improve multithreading ([PR](https://github.com/couchrest/couchrest_model/pull/220) @samlown)
+  * Removed passing database in views and get calls, to simplify API. Use Proxying or instantiate objects manually to use a different database.([PR](https://github.com/couchrest/couchrest_model/pull/224) @samlown)
+  * Document#reload! now raises DocumentNotFound on deleted doc ([PR](https://github.com/couchrest/couchrest_model/pull/223) @azul)
+
+## 2.2.0.beta1 - 2016-08-20
+
+  * Radical re-factor of dirty tracking using Hashdiff gem, providing reliable change detection with nested data. ([PR](https://github.com/couchrest/couchrest_model/pull/211) @samlown)
+  * Implement proxy for factory methods ([PR](https://github.com/couchrest/couchrest_model/pull/210) @ellneal)
+  * Add view option to specify a custom emit value for views ([PR](https://github.com/couchrest/couchrest_model/pull/209) @ellneal)
+  * Support proxying to multiple databases ([PR](https://github.com/couchrest/couchrest_model/pull/206) @ellneal)
+  * Support concurrent auto design doc updates ([PR](https://github.com/couchrest/couchrest_model/pull/201) @ghempton)
+  * Upgrading to rspec 3.5 and adding ActiveSupport 5.X tests (@samlown)
+
+## 2.1.0 - skipped!
+
+  * No release, moved straight to 2.2.0.
+
+## 2.1.0.rc1 - 2016-07-06
+
+  * Adding "persistent" connection configuration property (@samlown)
+  * Releasing 2.1.0 off of CouchRest 2.0.0.
+
 ## 2.1.0.beta2 - 2016-02-29
 
   * Changing migration namespace and supporting initial "prepare" phase (@samlown)
@@ -19,7 +56,7 @@
   * Updating CouchRest dependency to ~> 1.2.1 (@samlown)
   * Migrations use design doc info requests as opposed to Stream (@samlown)
 
-## 2.0.3 - 2014-07-04 
+## 2.0.3 - 2014-07-04
 
   * Added find_by_view! method support for raising DocumentNotFound error when searching.
   * Upgraded CouchRest to ~> 1.2.0
@@ -57,10 +94,10 @@
   * Support typecasting `Symbol`
   * Added `:array` option to properties
   * Typecasting Dates, Times, and Booleans, with invalid values returns nil
-  
+
   * API Breaking Changes
     * Properties with blocks are now singular unless the `array: true` option is passed.
-  
+
 
 ## 1.2.0.beta - 2012-06-08
 
